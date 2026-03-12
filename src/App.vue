@@ -1,11 +1,32 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { onMounted, onBeforeUnmount } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+
+const router = useRouter()
+const route = useRoute()
+
+function handleSessionExpired() {
+  if (route.name === 'login' || route.name === 'register') {
+    return
+  }
+
+  void router.push({
+    name: 'login',
+    query: {
+      redirect: route.fullPath,
+    },
+  })
+}
+
+onMounted(() => {
+  window.addEventListener('auth:session-expired', handleSessionExpired)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('auth:session-expired', handleSessionExpired)
+})
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <RouterView />
 </template>
-
-<style scoped></style>
